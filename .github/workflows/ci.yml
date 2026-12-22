@@ -1,0 +1,60 @@
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env: { POSTGRES_USER: twiggy, POSTGRES_PASSWORD: twiggy, POSTGRES_DB: twiggy_test }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U twiggy" --health-interval 5s --health-timeout 5s --health-retries 20
+    defaults: { run: { working-directory: backend } }
+    env:
+      TEST_DATABASE_URL: postgresql+asyncpg://twiggy:twiggy@localhost:5432/twiggy_test
+      LLM_PROVIDER: none   # deterministic: no paid model calls in CI
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check app scripts tests ../evals
+      - run: mypy app
+      - run: pytest -q
+      - run: pip-audit -r requirements.txt || true   # report; review before release
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: frontend } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run build
+        env: { NEXT_PUBLIC_API_URL: "http://localhost:8000" }
+      - run: npm audit --omit=dev --audit-level=high || true
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: gitleaks/gitleaks-action@v2
+        env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f backend/Dockerfile -t twiggy-backend .
+      - run: docker build -t twiggy-frontend frontend

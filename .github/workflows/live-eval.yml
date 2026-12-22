@@ -1,0 +1,21 @@
+name: Live AI evaluation (opt-in)
+# Manually triggered only. Uses repository secrets; never runs for pull requests from forks.
+on:
+  workflow_dispatch:
+    inputs:
+      base_url: { description: "Deployed backend URL", required: true }
+
+permissions:
+  contents: read
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r backend/requirements.txt
+      - run: python -m evals.runner --base "${{ github.event.inputs.base_url }}"
+      - uses: actions/upload-artifact@v4
+        with: { name: eval-report, path: evals/results/ }

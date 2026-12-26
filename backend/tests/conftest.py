@@ -22,6 +22,7 @@ os.environ.update({
     "JWT_SECRET": "test-secret-0123456789-0123456789-abcdef",
     "DEMO_CLOCK": "13:00",
     "LLM_PROVIDER": "none",
+    "WEATHER_ENABLED": "false",
     "ORDER_SIMULATION_MODE": "demo",
     "RUN_SIMULATOR_IN_PROCESS": "false",
     "MCP_URL": f"http://127.0.0.1:{PORT}/mcp",

@@ -432,7 +432,13 @@ class Genie:
         if not out.ok or not out.data.get("recommendations"):
             s["reply"] = "I couldn't find suggestions that fit your restrictions right now."
             return s
-        lines = [f"Ideas for {out.data['meal_slot'].replace('_', ' ')} (just suggestions — nothing ordered):"]
+        wd = out.data.get("weather_detail") or {}
+        wx = ""
+        if wd.get("temp_c") is not None:
+            wx = f" — it's {wd['temp_c']}°C and {wd['condition']} in {s.get('city') or 'your city'}"
+        elif wd.get("condition"):
+            wx = f" — {wd['condition']} weather"
+        lines = [f"Ideas for {out.data['meal_slot'].replace('_', ' ')}{wx} (just suggestions — nothing ordered):"]
         for r in out.data["recommendations"]:
             lines.append(f"- **{r['name']}** at {r['restaurant']} — {rupees(r['price'])}, ~{r['eta_minutes']} min "
                          f"({'; '.join(r['reasons'][:2])})")

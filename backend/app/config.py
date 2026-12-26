@@ -70,6 +70,7 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:3000"
     mcp_allowed_origins: str = ""  # extra Origins allowed to hit /mcp from browsers
     weather_api_key: str = ""
+    weather_enabled: bool = True  # live weather via Open-Meteo (no key needed)
 
     datasets_dir: str = Field(default="../datasets")
     evals_results_dir: str = Field(default="../evals/results")

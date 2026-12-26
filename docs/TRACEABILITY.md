@@ -32,7 +32,7 @@ Status key: ✅ implemented and tested · 🟡 implemented, partially verified �
 | 22 | Multilingual (Hinglish, Telugu) | ✅ | `intent_parser.py`, `test_multilingual_slots`, eval L01–L04 |
 | 22 | Group orders | ✅ | `group_service.py`, `/groups` page, `test_group_order_flow` (per-member allergy check, host-only checkout, no allergy disclosure) |
 | 22 | Time-based recommendations | ✅ | `recommendation_service.py`, eval G04, G11 |
-| 22 | Weather recommendations | ⬜ | Hint parameter only. No provider configured, and current weather is never invented |
+| 22 | Weather recommendations | ✅ | `services/weather_service.py`: live Open-Meteo (rain/hot/cold/pleasant), 15-min cache, safe fallback; `tests/test_weather.py` |
 | 23 | Explainable recommendations, safety panel, MCP playground | ✅ | `why` fields, `SafetyPanel`, `/playground` |
 | 23 | Smart meal combinations | ⬜ | Not implemented (time prioritized for mandatory items) |
 | 24 | Evaluation runner, metrics, adversarial set, honest results, real failure analysis | ✅ | `evals/*`, `EVALUATION.md` (synthetic cases; official intents not supplied) |
@@ -48,4 +48,4 @@ Status key: ✅ implemented and tested · 🟡 implemented, partially verified �
 ## Rubric mapping (no score claimed)
 
 - **Mandatory (100):** M1 auth and profile (§8–9), M2 commerce (§10–11), M3 MCP (§12–13), M4 Genie (§14–15), M5 guardrails (§16), M6 evaluations (§24). All are implemented with test evidence. Evaluation used synthetic cases.
-- **Bonus (up to 30):** voice 🟡, multilingual ✅, group orders ✅, time-based recommendations ✅, weather ⬜.
+- **Bonus (up to 30):** voice 🟡, multilingual ✅, group orders ✅, time-based recommendations ✅, weather ✅.

@@ -210,7 +210,7 @@ Every chat response reports `reply_source` (`llm`, `template` or `template_fallb
 - The official 40 evaluation intents weren't supplied; results use synthetic cases.
 - LLM-assisted intent parsing is implemented for Gemini, Groq, OpenRouter and OpenAI-compatible providers but wasn't exercised live (no keys in the build environment). Genie runs fully on the deterministic parser.
 - The dataset has no fees, addresses or ingredients. Fees come from `price_band`, addresses use a labelled city-centre location, and Jain compatibility relies on `jain_friendly`; ingredient-level requests such as "no onion" aren't modelled.
-- Weather-based suggestions accept a `weather` hint, but no weather provider is wired in, and the app never invents current weather.
+- Weather-aware suggestions use live data from Open-Meteo (free, no key) for the six dataset cities, cached for 15 minutes. If the lookup fails or times out after 3 s, suggestions fall back to time of day only, and the app never invents weather. Weather only changes ranking; diet, allergen and budget guardrails still apply.
 - In group orders, every item must also satisfy the host's restrictions, because the order is delivered to the host.
 - Rate limits are per process, and web tokens are stored in `localStorage` (see SECURITY.md).
 - The Docker build and the external clients (Inspector, Cursor, Claude Desktop) weren't run in the sandbox.
@@ -225,25 +225,3 @@ Every chat response reports `reply_source` (`llm`, `template` or `template_fallb
 6. "Get me 7 plates of paneer biryani" → "yes" → "CONFIRM <total>".
 7. In MCP Inspector: eval token → `search_restaurants` → `add_to_cart` → `preview_order` → `place_order` → `track_order`.
 8. A Hinglish or Telugu voice request with the same guards and approval.
-
-## Test logins (demo only)
-
-| Email | Password | Profile |
-|---|---|---|
-| ad@gmail.com | 12345678 | Veg, peanut allergy, Hyderabad, ₹300 |
-Or create a fresh evaluation user: `POST /api/eval/token` (see "Evaluation token contract").
-
-Live app: https://twiggy-genie-4.onrender.com· API: https://twiggy-genie-1-0bxg.onrender.com/docs · MCP: https://twiggy-genie-1-0bxg.onrender.com/mcp
-(Render free tier sleeps; open /health first and allow ~50 s.)
-
-## Feature status
-
-See [docs/TRACEABILITY.md](docs/TRACEABILITY.md) for each requirement's status (✅ / 🟡 / ⬜) with code and test evidence.
-
-## AI usage log
-
-- Tools used: Claude (Anthropic) for architecture, backend, MCP server, agent, frontend, tests and docs. OpenAI (configurable) is used at runtime by Genie.
-- What AI generated: most of the initial code and documentation.
-- What I did: defined the requirements; ran, tested and debugged locally on Windows; set up GitHub, CI, Neon, Render and Vercel; fixed CI and deployment issues (pytest import path, CORS, environment config); reviewed the code to understand <list the parts you studied>.
-- Bugs found through testing and fixed: silent dish substitution (veg user got paneer for chicken), meal-only orders not handled, a React crash in new Chrome, Swagger not sending the bearer token, an LLM able to override a recognized intent. Details are in EVALUATION.md.
-- Verification: 81 backend tests, 3 Playwright e2e tests, an evaluation runner with adversarial cases, and CI on GitHub Actions.
